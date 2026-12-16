@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>大掃除プランナー｜全部で何時間？場所別の目安と日割り計画を診断</title>
+<meta name="description" content="大掃除は全部で何時間かかる？間取り・やる場所・汚れ具合・人数・使える日数を選ぶだけで、合計の目安時間と「残りの日数で終わるか」、優先順位つきの日割りプランがわかります。年末の大掃除はもちろん、引越し前後や来客前にも。">
+<link rel="canonical" href="https://mini-tools-lab.github.io/osouji-planner/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="大掃除プランナー">
+<meta property="og:title" content="大掃除プランナー｜全部で何時間？場所別の目安と日割り計画を診断">
+<meta property="og:description" content="間取り・やる場所・汚れ具合・人数・使える日数から、大掃除の合計目安時間と日割りプランを診断できます。">
+<meta property="og:url" content="https://mini-tools-lab.github.io/osouji-planner/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="大掃除プランナー">
+<meta name="twitter:description" content="大掃除は全部で何時間？場所別の目安と日割り計画を診断できます。">
+<style>
+:root{--bg:#f2f8f3;--surface:#fff;--surface2:#e7f3ea;--text:#17301f;--muted:#5d7a66;--line:#d3e6d8;--primary:#15803d;--primary-dark:#166534;--primary-soft:#dcfce7;--accent:#b45309;--accent-soft:#fef3c7;--radius:18px;--shadow:0 4px 24px rgba(21,128,61,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#101c13;--surface:#18261b;--surface2:#203324;--text:#e7f3ea;--muted:#a3bda9;--line:#2e4a35;--primary:#4ade80;--primary-dark:#4ade80;--primary-soft:#14532d;--accent:#fbbf24;--accent-soft:#3a2f14;--shadow:0 4px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+button,input,select{font:inherit;min-height:44px}h1,h2{font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-weight:700;line-height:1.3;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}.hero{padding:8px 2px 18px}.hero h1{font-size:32px;font-weight:900}.hero h1 span{color:var(--primary)}.hero p{color:var(--muted);margin:8px 0 0;font-size:15px;max-width:660px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.card h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 12px}.field{margin-bottom:14px}.field label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+select,input[type=number]{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text);width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.places{grid-template-columns:1fr}}
+.place{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.place input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--primary)}
+.place .t{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+.place input[type=number]{width:64px;padding:4px 8px;min-height:36px}
+.pri{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pri.mid{background:var(--primary-soft);color:var(--primary)}.pri.low{background:var(--surface2);color:var(--muted)}
+.result{margin-top:16px;background:var(--primary);color:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);text-align:center}
+@media(prefers-color-scheme:dark){.result{background:#166534}}
+.result .r-label{font-size:14px;font-weight:700}.result .r-amount{font-size:34px;font-weight:900;line-height:1.3;margin:4px 0}
+.result .r-note{margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:14px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:var(--surface2)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}.stack{margin-top:16px}footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}footer a{color:var(--primary);font-weight:700}
+.day{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.day b{color:var(--primary)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>大掃除<span>プランナー</span></h1>
+<p>「大掃除、全部やると何時間かかる？」「残りの日数で終わる？」に、間取り・やる場所・汚れ具合・人数・使える時間から答えます。優先順位つきの日割りプランも作れます。</p>
+</header>
+
+<section class="card">
+<h2><span class="num">1</span>プランを作る</h2>
+<p class="hint">間取りを選ぶと場所のチェックが初期設定されます。やらない場所は外して、窓・網戸・部屋の数はおうちに合わせて変えてください。</p>
+<div class="grid">
+<div class="field"><label for="madori">間取り</label>
+<select id="madori"><option value="1K">1K・1R</option><option value="1LDK">1LDK</option><option value="2LDK" selected>2LDK</option><option value="3LDK">3LDK</option><option value="4LDK">4LDK以上</option></select></div>
+<div class="field"><label for="dirt">汚れ具合</label>
+<select id="dirt"><option value="light">ふだん掃除している</option><option value="normal" selected>半年ぶりくらい</option><option value="heavy">1年以上やっていない</option></select></div>
+<div class="field"><label for="people">やる人数</label>
+<select id="people"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option><option value="4">4人</option></select></div>
+<div class="field"><label for="days">使える日数（日）</label><input id="days" type="number" min="1" max="30" value="3"></div>
+<div class="field"><label for="hours">1日に使える時間（時間／人）</label><input id="hours" type="number" min="1" max="12" value="3"></div>
+</div>
+<div class="places" id="places"></div>
+<div class="result" aria-live="polite">
+<div class="r-label">合計の目安（実働時間）</div>
+<div class="r-amount" id="rTotal">—</div>
+<div id="rSub"></div>
+<div class="r-note" id="rVerdict"></div>
+</div>
+<div class="stack"><h2 style="font-size:16px">日割りプラン（優先度の高い順）</h2><p class="hint">1日の上限に収まるよう、優先度の高い場所から順に割り振っています。</p><div id="plan"></div></div>
+<p class="note">※ 目安時間は場所別の一般的な所要時間の範囲をもとにした概算です。つけ置き・乾燥の待ち時間は実働時間に含めていません。人数で割った経過時間は、並行して進められる場所が限られるため、実際はもう少しかかることがあります。</p>
+</section>
+
+<section class="card stack">
+<h2><span class="num">2</span>場所ごとの目安を調べる</h2>
+<p class="hint">場所を選ぶと、目安時間の範囲と短く済ませるコツが出ます。</p>
+<div class="field"><label for="lookup">場所</label><select id="lookup"></select></div>
+<div id="lookupResult" aria-live="polite"></div>
+</section>
+
+<footer><p><a href="guide.html">大掃除の進め方と場所別の目安時間の解説</a></p><p>大掃除プランナー</p></footer>
+</div>
+<script>
+// CALC LOGIC START
+var PLACES=[
+{id:"hood",name:"換気扇・レンジフード",low:30,high:60,pri:1,tip:"フィルターはつけ置きして、その間にコンロを進めると待ち時間が無駄になりません。"},
+{id:"stove",name:"コンロ・ガス台",low:20,high:40,pri:1,tip:"五徳はつけ置き、焦げは重曹ペーストで緩めてからこすると早いです。"},
+{id:"sink",name:"シンク・排水口",low:20,high:40,pri:1,tip:"排水口の部品は外してつけ置きし、最後にまとめてすすぎます。"},
+{id:"fridge",name:"冷蔵庫（中・外）",low:30,high:60,pri:2,tip:"中身を全部出して棚を洗う前に、賞味期限チェックを兼ねると一石二鳥です。"},
+{id:"bath",name:"浴槽・浴室床壁",low:50,high:90,pri:1,tip:"カビ取り剤は塗って放置する間に洗面台を進め、換気を忘れずに。"},
+{id:"wash",name:"鏡・洗面台",low:20,high:30,pri:2,tip:"鏡はクエン酸水をスプレーしてラップで湿布すると水垢が落ちやすくなります。"},
+{id:"toilet",name:"トイレ",low:30,high:60,pri:1,tip:"便器のふち裏とタンクまわり、壁・床の順で上から下へ進めます。"},
+{id:"window",name:"窓ガラス（1枚）",low:10,high:20,pri:2,qty:true,unit:"枚",tip:"曇りの日の方が拭きムラが見えやすく、仕上がりがきれいです。"},
+{id:"amido",name:"網戸（1枚）",low:15,high:20,pri:2,qty:true,unit:"枚",tip:"外して水洗いするのが最速。外せない場合は内側から掃除機＋拭き掃除で。"},
+{id:"sash",name:"サッシ・窓枠",low:15,high:20,pri:2,tip:"乾いた汚れは先に掃除機で吸い、レールは古い歯ブラシでかき出します。"},
+{id:"aircon",name:"エアコン（フィルター）",low:20,high:30,pri:2,tip:"フィルターは水洗いして完全乾燥。本体内部は無理せず業者検討も。"},
+{id:"light",name:"照明",low:10,high:15,pri:3,tip:"カバーを外して水洗い。高い所は脚立を安定させて無理をしないでください。"},
+{id:"genkan",name:"玄関",low:10,high:20,pri:3,tip:"靴を全部出してたたきを掃き、水拭きまでで十分きれいになります。"},
+{id:"room",name:"1部屋の床・壁",low:60,high:120,pri:2,qty:true,unit:"部屋",tip:"物を部屋の中央に寄せて壁際から。壁は上から下へ乾拭きが基本です。"},
+{id:"closet",name:"クローゼット・収納",low:30,high:60,pri:3,tip:"全部出して「いる・いらない」を分けるのが最速。迷う物は保留箱へ。"},
+{id:"balcony",name:"ベランダ",low:20,high:40,pri:3,tip:"排水口のゴミを先に取り、掃き掃除＋水拭きで仕上げます。"}
+];
+var DIRT={light:0.8,normal:1.0,heavy:1.3};
+var PRESETS={
+"1K":{on:["hood","stove","sink","bath","toilet","window","amido","sash","aircon","genkan","room"],qty:{window:2,amido:1,room:1}},
+"1LDK":{on:["hood","stove","sink","fridge","bath","wash","toilet","window","amido","sash","aircon","light","genkan","room","balcony"],qty:{window:3,amido:2,room:2}},
+"2LDK":{on:["hood","stove","sink","fridge","bath","wash","toilet","window","amido","sash","aircon","light","genkan","room","closet","balcony"],qty:{window:4,amido:2,room:3}},
+"3LDK":{on:["hood","stove","sink","fridge","bath","wash","toilet","window","amido","sash","aircon","light","genkan","room","closet","balcony"],qty:{window:5,amido:3,room:4}},
+"4LDK":{on:["hood","stove","sink","fridge","bath","wash","toilet","window","amido","sash","aircon","light","genkan","room","closet","balcony"],qty:{window:6,amido:4,room:5}}
+};
+function placeById(id){for(var i=0;i<PLACES.length;i++){if(PLACES[i].id===id)return PLACES[i];}return null;}
+function clampNum(v,lo,hi,def){v=Number(v);if(!isFinite(v))return def;return Math.min(hi,Math.max(lo,v));}
+function calcPlan(selected,dirt,people,days,hoursPerDay){
+ var factor=DIRT[dirt]||1.0;
+ people=clampNum(people,1,4,1);days=clampNum(days,1,30,1);hoursPerDay=clampNum(hoursPerDay,1,12,1);
+ var items=[],low=0,high=0,mid=0,highPriMid=0;
+ (selected||[]).forEach(function(s){
+   var p=placeById(s.id);if(!p)return;
+   var qty=p.qty?clampNum(s.qty,1,30,1):1;
+   var it={id:p.id,name:p.name,pri:p.pri,qty:qty,low:p.low*qty*factor,high:p.high*qty*factor,mid:(p.low+p.high)/2*qty*factor};
+   items.push(it);low+=it.low;high+=it.high;mid+=it.mid;
+   if(p.pri===1)highPriMid+=it.mid;
+ });
+ var capacity=days*hoursPerDay*60*people;
+ var verdict;
+ if(mid===0)verdict="none";
+ else if(capacity>=mid)verdict="ok";
+ else if(capacity>=mid*0.9)verdict="tight";
+ else verdict="over";
+ var capPerDay=hoursPerDay*60*people;
+ var sorted=items.slice().sort(function(a,b){return a.pri-b.pri||b.mid-a.mid;});
+ var plan=[],cur=[],curMin=0;
+ sorted.forEach(function(it){
+   if(cur.length&&curMin+it.mid>capPerDay){plan.push({items:cur,minutes:curMin});cur=[];curMin=0;}
+   cur.push(it);curMin+=it.mid;
+ });
+ if(cur.length)plan.push({items:cur,minutes:curMin});
+ return {items:items,low:low,high:high,mid:mid,elapsed:mid/people,capacity:capacity,verdict:verdict,highPriMid:highPriMid,plan:plan,people:people,days:days,hoursPerDay:hoursPerDay,factor:factor};
+}
+function fmtMin(m){
+ m=Math.round(m);
+ if(m<60)return m+"分";
+ var h=Math.floor(m/60),r=m%60;
+ return r?h+"時間"+r+"分":h+"時間";
+}
+function priLabel(p){return p===1?"優先度：高":p===2?"優先度：中":"優先度：低";}
+// CALC LOGIC END
+
+var placesEl=document.getElementById("places");
+var lookupEl=document.getElementById("lookup");
+PLACES.forEach(function(p){
+ var d=document.createElement("label");d.className="place";
+ var qtyHtml=p.qty?' <input type="number" id="qty-'+p.id+'" min="1" max="30" value="1" aria-label="'+p.name+'の数"> '+p.unit:"";
+ d.innerHTML='<input type="checkbox" id="chk-'+p.id+'"> <span>'+p.name+'</span><span class="pri'+(p.pri===2?" mid":p.pri===3?" low":"")+'">'+priLabel(p.pri).replace("優先度：","")+'</span>'+qtyHtml+'<span class="t">'+p.low+"〜"+p.high+"分"+(p.qty?"/"+p.unit:"")+"</span>";
+ placesEl.appendChild(d);
+ var o=document.createElement("option");o.value=p.id;o.textContent=p.name;lookupEl.appendChild(o);
+});
+function applyPreset(){
+ var preset=PRESETS[document.getElementById("madori").value]||PRESETS["2LDK"];
+ PLACES.forEach(function(p){
+   document.getElementById("chk-"+p.id).checked=preset.on.indexOf(p.id)>=0;
+   if(p.qty)document.getElementById("qty-"+p.id).value=preset.qty[p.id]||1;
+ });
+}
+function calc(){
+ var selected=[];
+ PLACES.forEach(function(p){
+   if(document.getElementById("chk-"+p.id).checked){
+     selected.push({id:p.id,qty:p.qty?document.getElementById("qty-"+p.id).value:1});
+   }
+ });
+ var r=calcPlan(selected,document.getElementById("dirt").value,document.getElementById("people").value,document.getElementById("days").value,document.getElementById("hours").value);
+ document.getElementById("rTotal").textContent=r.mid===0?"場所を選んでください":"約"+fmtMin(r.mid);
+ document.getElementById("rSub").textContent=r.mid===0?"":"目安の幅 "+fmtMin(r.low)+"〜"+fmtMin(r.high)+" ／ "+r.people+"人で並行すると経過時間は約"+fmtMin(r.elapsed);
+ var v=document.getElementById("rVerdict");
+ if(r.verdict==="none")v.textContent="やる場所にチェックを入れると、合計時間と日割りプランが出ます。";
+ else if(r.verdict==="ok")v.textContent="✅ "+r.days+"日 × 1日"+r.hoursPerDay+"時間 × "+r.people+"人（合計"+fmtMin(r.capacity)+"分ぶん）で、終わる見込みです。余った時間は優先度の低い場所や休憩に回してください。";
+ else if(r.verdict==="tight")v.textContent="⚠️ "+r.days+"日 × 1日"+r.hoursPerDay+"時間 × "+r.people+"人だとギリギリです。汚れが重い場所があると終わらない可能性があるので、優先度の低い場所は後回しにできるよう順番を守って進めてください。";
+ else v.textContent="❌ このペースでは終わりません（必要 約"+fmtMin(r.mid)+" ／ 使えるのは"+fmtMin(r.capacity)+"ぶん）。優先度「高」だけに絞ると約"+fmtMin(r.highPriMid)+"です。日数を増やすか、場所を絞るか、人数を増やしてください。";
+ var planEl=document.getElementById("plan");
+ if(!r.plan.length){planEl.innerHTML='<p class="hint">まだプランがありません。</p>';}
+ else{
+   planEl.innerHTML=r.plan.map(function(day,i){
+     var names=day.items.map(function(it){return it.name+(it.qty>1?"×"+it.qty:"")+"（約"+fmtMin(it.mid)+"）";}).join("、");
+     return '<div class="day"><b>'+(i+1)+'日目</b>（約'+fmtMin(day.minutes)+'ぶん）<br>'+names+"</div>";
+   }).join("")+(r.plan.length>r.days?'<p class="note">※ プランは'+r.plan.length+'日分になっています。使える日数（'+r.days+'日）に収めるには場所を絞るか1日の時間を増やしてください。</p>':"");
+ }
+ var lp=placeById(lookupEl.value)||PLACES[0];
+ document.getElementById("lookupResult").innerHTML='<p style="font-size:18px;font-weight:700;margin:0">'+lp.name+'：'+lp.low+"〜"+lp.high+"分"+(lp.qty?"（1"+lp.unit+"あたり）":"")+' <span class="pri'+(lp.pri===2?" mid":lp.pri===3?" low":"")+'">'+priLabel(lp.pri)+"</span></p><p class=\"hint\" style=\"margin-top:6px\">"+lp.tip+"</p>";
+}
+document.getElementById("madori").addEventListener("change",function(){applyPreset();calc();});
+["dirt","people","days","hours","lookup"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);document.getElementById(id).addEventListener("change",calc);});
+placesEl.addEventListener("input",calc);placesEl.addEventListener("change",calc);
+applyPreset();calc();
+</script>
+</body>
+</html>
